@@ -1,4 +1,4 @@
-import React, { useReducer } from "react";
+import React, { useReducer, useState } from "react";
 
 type State = {
   loading: boolean;
@@ -31,23 +31,33 @@ export default function Ex8() {
     error: null,
   });
 
-  const [username, setUsername] = React.useState("");
-  const [password, setPassword] = React.useState("");
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     dispatch({ type: "LOGIN_START" });
 
     setTimeout(() => {
-      if (username === "admin" && password === "123") {
+      if (formData.username === "admin" && formData.password === "123") {
         dispatch({ type: "LOGIN_SUCCESS" });
       } else {
         dispatch({
           type: "LOGIN_FAILURE",
-          payload: "Sai tài khoản hoặc mật khẩu!!!!!!!!!!!!!!!!!!!!!",
+          payload: "Sai tài khoản hoặc mật khẩu!!!!!!!!!!!!!!",
         });
       }
-    }, 10000);
+    }, 2000);
   };
 
   return (
@@ -58,17 +68,19 @@ export default function Ex8() {
         <div>
           <input
             type="text"
+            name="username"
             placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            value={formData.username}
+            onChange={handleChange}
           />
         </div>
         <div>
           <input
             type="password"
+            name="password"
             placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            value={formData.password}
+            onChange={handleChange}
           />
         </div>
         <div>
@@ -79,12 +91,9 @@ export default function Ex8() {
       </form>
 
       {state.success && (
-        <p style={{ color: "green" }}>
-          {" "}
-          Đăng nhập thành công!!!!!!!!!!!!!!!!!!!!!!
-        </p>
+        <p style={{ color: "green" }}>Đăng nhập thành công!!!!!!!!!!!</p>
       )}
-      {state.error && <p style={{ color: "red" }}> {state.error}</p>}
+      {state.error && <p style={{ color: "red" }}>{state.error}</p>}
     </div>
   );
 }
